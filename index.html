@@ -24,7 +24,6 @@ button{background:var(--or);color:#fff;border:none;cursor:pointer;font-weight:60
 button:focus-visible,input:focus-visible,select:focus-visible,.cal .c:focus-visible{outline:2px solid var(--dk);outline-offset:1px}
 #logo{height:84px;width:84px;object-fit:contain;border-radius:50%;flex:0 0 auto}
 #offBar{display:none;background:#fff3cd;border:1px solid #e0b84c;color:#6b4e00;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
-/* painel lateral (menu) */
 #sideOv{display:none;position:fixed;inset:0;background:#0006;z-index:45}#sideOv.on{display:block}
 #side{position:fixed;top:0;left:0;bottom:0;width:min(280px,82vw);background:#fff;z-index:46;box-shadow:4px 0 20px #0003;
  transform:translateX(-105%);visibility:hidden;transition:transform .25s ease,visibility .25s;
@@ -76,6 +75,8 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 .ic.ok.on{background:var(--gr);color:#fff}.ic.no.on{background:var(--rd);color:#fff}
 .ic:disabled{opacity:.25;cursor:not-allowed}.ic.on:disabled{opacity:1}
 .lnc{display:none;padding:2px 6px 12px}.lnc.on{display:block}
+.undo{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;padding:8px;background:#f4efe9;border-radius:8px;align-items:center;font-size:13px}
+.undo span{flex:1;min-width:150px;color:#5a2d0c}.undo button{padding:6px 10px;font-size:13px}
 .legend{font-size:12px;color:#8a6a50;margin:0 0 6px}
 #abCard{border:2px solid var(--rd);background:#fff;margin-bottom:14px}#abCard h3{color:var(--rd)}
 .abD{font-size:12px;font-weight:700;color:var(--rd);margin:8px 0 2px;text-transform:capitalize}
@@ -147,7 +148,6 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 <header><button type="button" id="menuB" aria-label="Abrir menu" aria-controls="side" aria-expanded="false">☰</button>
  <div class="logo" style="font-size:38px">🦊</div><div><h1>Estética e Bem-Estar · Andressa Rodrigues</h1><small id="secT">📅 Agenda</small></div></header>
 
-<!-- Painel lateral -->
 <div id="sideOv"></div>
 <nav id="side" aria-label="Menu principal" aria-hidden="true">
  <div class="sideH"><img src="logo.jpg" alt=""><b>Menu</b><button type="button" class="sec" id="sideX" aria-label="Fechar menu">✕</button></div>
@@ -179,7 +179,6 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 </div>
 <div id="offBar" role="status" aria-live="polite"></div>
 
-<!-- AGENDA -->
 <div id="pAge">
  <div class="kpis" id="kAge"></div>
  <div class="card" id="abCard" style="display:none"><h3>⚠️ Comandas em aberto – fazer o pagamento (<span id="abN">0</span>)</h3>
@@ -196,14 +195,13 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
    <p style="font-size:11px;color:#8a6a50;margin:6px 0 0"><b>Liquidado</b> = atendimentos finalizados (já descontadas taxas e descontos). <b>Previsto</b> = liquidado + atendimentos ainda não concluídos, pelo valor da tabela. Faltas e cancelados não contam.</p></div>
   <div>
    <div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h3 id="dTit" style="margin:0;flex:1"></h3><button type="button" id="btnNovo" style="padding:6px 10px">➕ Agendar</button></div>
-    <p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar</p>
+    <p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar / desfazer</p>
     <div id="dList"></div></div>
    <div class="card"><h3 id="nTit">Próximo dia</h3><div id="nList"></div></div>
   </div>
  </div>
 </div>
 
-<!-- FINANCEIRO -->
 <div id="pFin" style="display:none">
  <div class="kpis" id="kpis"></div>
  <div class="grid">
@@ -217,7 +215,6 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
  <div class="card"><h3>Atendimentos (<span id="nReg">0</span>)</h3><div class="tbl"><table id="tbA"><thead><tr><th>Dia</th><th>Cliente</th><th>Procedimento(s)</th><th>Pagamento</th><th>Valor</th><th>Desc./Pago antes</th><th>Taxa</th><th>Líquido</th></tr></thead><tbody id="tb"></tbody></table></div></div>
 </div>
 
-<!-- CAIXA -->
 <div id="pCx" style="display:none">
  <div class="cxg">
   <div>
@@ -253,7 +250,6 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
  </div>
 </div>
 
-<!-- VALORES E TAXAS -->
 <div id="pProc" style="display:none">
  <div class="prg">
   <div>
@@ -289,7 +285,7 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 
 <div id="pop" class="modal" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="box">
  <div class="hd"><h3 id="popT"></h3><button type="button" class="sec" id="popX" aria-label="Fechar">✕</button></div>
- <div class="bd"><p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar</p><div id="popB"></div></div>
+ <div class="bd"><p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar / desfazer</p><div id="popB"></div></div>
  <div class="ft"><button type="button" id="popNovo">➕ Agendar neste dia</button><span style="flex:1"></span><button type="button" class="sec" id="popF">Fechar</button></div>
 </div></div>
 
@@ -338,8 +334,8 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 <script>
 window.onerror=function(m,s,l){var d=document.getElementById('load');if(d){d.style.display='flex';d.innerHTML='⚠ Erro: '+m+' (linha '+l+')<br><small>Mande um print deste erro.</small>';}};
 var STORE={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const SITE_VERSAO=17;   /* versão esperada do Código.gs (servidor) */
-const SITE_BUILD=20;    /* versão desta tela */
+const SITE_VERSAO=17;
+const SITE_BUILD=21;
 
 const $=id=>document.getElementById(id);
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -392,7 +388,6 @@ const saveMv=()=>STORE.set('dashMv',JSON.stringify(MOVS.map(m=>({...m,d:iso(m.d)
 const savePr=()=>STORE.set('dashPr',JSON.stringify(PRECOS.map(p=>({...p,d:iso(p.d)}))));
 const saveTx=()=>STORE.set('dashTx',JSON.stringify(TAXAS));
 
-/* ---------- Fila offline ---------- */
 let PEND=(()=>{try{const p=JSON.parse(STORE.get('dashPend')||'[]');return Array.isArray(p)?p:[]}catch(e){return[]}})();
 let FLUSHERR='',VERWARN='',LASTSYNC=+(STORE.get('dashLast')||0);
 const savePend=()=>STORE.set('dashPend',JSON.stringify(PEND));
@@ -424,7 +419,6 @@ function flush(){if(FLUSHING)return FLUSHING;if(!PEND.length){netUpd();return Pr
 window.addEventListener('online',()=>{netUpd();sync()});
 window.addEventListener('offline',netUpd);
 
-/* ---------- Pagamento ---------- */
 function pctOf(pag){const t=TAXAS.find(x=>norm(x.forma)===norm(pag));return t?+t.pct||0:0}
 function calcPay(v,de,pa,rows){v=numBR(v);de=Math.min(numBR(de),v);const sub=r2(v-de);pa=Math.min(numBR(pa),sub);const cobr=r2(sub-pa);
  let pgs=[],bad=false;
@@ -471,7 +465,6 @@ function payBind(root){const q=c=>root.querySelector(c),box=q('.pgs');let init=[
  up();return up}
 function payRead(root){const c=root._pay();return{v:c.v,de:c.de,pa:c.pa,tx:c.tx,pag:pagTxt(c.pgs),pgs:pgsStr(c.pgs),bad:c.bad}}
 
-/* ---------- Preços ---------- */
 function priceAt(proc,d){const k=norm(proc);const l=PRECOS.filter(p=>norm(p.proc)===k).sort((a,b)=>a.d-b.d);if(!l.length)return null;
  let v=l[0].v;l.forEach(p=>{if(p.d<=d)v=p.v});return v}
 function priceSum(str,d){const l=splitP(str);let t=0,any=false;l.forEach(p=>{const v=priceAt(p,d);if(v!=null){t+=v;any=true}});return any?r2(t):null}
@@ -479,7 +472,6 @@ function procList(){const m={};PRECOS.forEach(p=>{const k=norm(p.proc);(m[k]=m[k
  return Object.values(m).filter(x=>x.rows.every(r=>r.ativo!==false)).map(x=>{x.rows.sort((a,b)=>a.d-b.d);x.proc=x.rows[x.rows.length-1].proc;return x})
   .sort((a,b)=>a.proc.localeCompare(b.proc,'pt-BR'))}
 
-/* ---------- Financeiro ---------- */
 let ALL=[];
 function merge(){ALL=AGENDA.filter(a=>FINAL(a.st)).map(a=>{const v=numBR(a.v),de=numBR(a.de),pa=numBR(a.pa),tx=numBR(a.tx),pgs=parsePags(a);
  return{d:a.d,ds:a.d.toLocaleDateString('pt-BR'),cli:a.cli,proc:a.proc||'—',procs:splitP(a.proc),pgs,forms:pgs.length?[...new Set(pgs.map(p=>p.f))]:[PAGO_ANTES],pag:pagTxt(pgs),v,de,pa,tx,liq:r2(Math.max(0,v-de-pa-tx))}}).sort((a,b)=>a.d-b.d)}
@@ -540,7 +532,6 @@ $('btnEye').addEventListener('click',toggleHide);$('sumEye').addEventListener('c
 $('btnCsv').addEventListener('click',()=>{const n=v=>String(r2(v)).replace('.',',');const c='Dia;Cliente;Procedimentos;Pagamento;Valor;Desconto;Pago antes;Taxa;Liquido\n'+filt().map(r=>[r.ds,r.cli,r.proc,r.pgs.length>1?r.pgs.map(p=>p.f+' '+n(p.v)).join(' + '):r.pag,n(r.v),n(r.de),n(r.pa),n(r.tx),n(r.liq)].join(';')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='atendimentos.csv';a.click()});
 
-/* ---------- Caixa ---------- */
 const TPM=m=>{const n=norm(m.tp);return n==='ajuste'?'a':n==='entrada'?'e':'s'};
 const CAT_S=['Produtos / materiais','Aluguel','Energia','Água','Internet / telefone','Marketing','Equipamentos','Impostos / taxas','Retirada pessoal','Outros'];
 const CAT_E=['Venda de produto','Aporte / depósito','Recebimento avulso','Outros'];
@@ -606,7 +597,6 @@ $('cxAj').addEventListener('submit',async e=>{e.preventDefault();const novo=numS
  cxSave({id:newId(),d:today(),tp:'Ajuste',desc:$('cxAjM').value.trim()||'Ajuste de saldo (conferido '+brl(novo)+')',cat:'',v:dif,fp:''},'Saldo atualizado para '+brl(novo));
  $('cxAj').classList.remove('on');$('cxAj').reset()});
 
-/* ---------- Agenda ---------- */
 let VM=today(),SEL=today(),EDIT=null;VM.setDate(1);
 const liqOf=a=>r2(Math.max(0,numBR(a.v)-numBR(a.de)-numBR(a.pa)-numBR(a.tx)));
 const waLink=a=>{const w=String(a.tel||'').replace(/\D/g,'').replace(/^55/,'');return w?` <a href="https://wa.me/55${w}" target="_blank" title="WhatsApp" aria-label="WhatsApp">💬</a>`:''};
@@ -627,24 +617,32 @@ function renderSum(){if(!$('sumAg'))return;const t=today();
   card('','📈 Previsto na semana',s.prev,s.nA?`falta receber ${money(s.aber)} (${s.nA})`:'nada pendente')+
   card('liq','✅ Liquidado no mês',m.liq,`${mesNome} · ${m.nF} atend.`)+
   card('','📈 Previsto no mês',m.prev,m.nA?`falta receber ${money(m.aber)} (${m.nA})`:'nada pendente')}
+
+/* Linha do dia: o ✏️ fica sempre ativo. Em atendimentos já fechados ele abre a opção de desfazer. */
 function lnHtml(a){const fin=FINAL(a.st),fal=FALTA(a.st),can=CANC(a.st),cl=fin||fal||can,ab=ABERTA(a);
  const sub=[esc(a.proc)||'—',
   fin?`<b style="color:var(--gr)">${brl(liqOf(a))}</b> · ${pagDet(parsePags(a))}`:'',
   fal?'<span style="color:var(--rd)">não compareceu</span>':'',can?'<span style="color:var(--rd)">cancelado</span>':''].filter(Boolean).join(' · ');
+ const undo=cl?`<div class="undo"><span>${fin?'Marcado como <b>compareceu</b>.':fal?'Marcado como <b>não compareceu</b>.':'Marcado como <b>cancelado</b>.'} Marcou errado?</span>
+   <button type="button" class="sec" data-a="undo">↩ Desfazer (voltar para pendente)</button>
+   ${fin?`<button type="button" class="sec" data-a="nao2" style="color:var(--rd);border-color:var(--rd)">✗ Mudar para não compareceu</button>`:''}</div>`:'';
+ const okLbl=fin?'💾 Salvar valores e pagamento':cl?'✓ Mudar para compareceu e salvar':'💾 Confirmar atendimento';
  return `<div class="ln ${ab?'ab':''}" data-id="${esc(a.id)}"><span class="hr">${esc(a.h)||'--:--'}</span>
   <div class="who"><b>${esc(a.cli)}</b>${waLink(a)}${ab?' <span class="pill ab">💰 em aberto</span>':''}${sesPill(a)}${pendPill(a)}<br><small>${sub}</small></div>
   <button type="button" class="ic ok ${fin?'on':''}" data-a="sim" ${cl?'disabled':''} title="Compareceu" aria-label="Compareceu">✓</button>
   <button type="button" class="ic no ${fal?'on':''}" data-a="nao" ${cl?'disabled':''} title="Não compareceu" aria-label="Não compareceu">✗</button>
-  <button type="button" class="ic ed" data-a="ed" ${fal||can?'disabled':''} title="${fin?'Editar valores e pagamento':'Editar agendamento'}" aria-label="${fin?'Editar valores e pagamento':'Editar agendamento'}">✏️</button></div>
-  <div class="lnc">${payHtml(fin?a:{},priceSum(a.proc,a.d))}<button type="button" class="bOk" data-a="ok" style="width:100%;margin-top:6px">💾 ${fin?'Salvar valores e pagamento':'Confirmar atendimento'}</button></div>`}
+  <button type="button" class="ic ed" data-a="ed" title="${cl?'Editar / desfazer':'Editar agendamento'}" aria-label="${cl?'Editar ou desfazer':'Editar agendamento'}">✏️</button></div>
+  <div class="lnc">${undo}${payHtml(fin?a:{},priceSum(a.proc,a.d))}<button type="button" class="bOk" data-a="ok" style="width:100%;margin-top:6px">${okLbl}</button></div>`}
 function dayRender(el,list){el.innerHTML=list.length?list.map(lnHtml).join(''):'<p style="color:#999;font-size:13px;text-align:center;padding:14px 0">Nenhum atendimento neste dia.</p>';
  el.querySelectorAll('.lnc').forEach(c=>payBind(c))}
 function dayClick(e){const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const ln=b.closest('.ln')||b.closest('.lnc').previousElementSibling,box=ln.nextElementSibling;const a=AGENDA.find(x=>x.id===ln.dataset.id);if(!a)return;
  const act=b.dataset.a;
- if(act==='sim'||(act==='ed'&&FINAL(a.st))){if(act==='sim')box.classList.add('on');else box.classList.toggle('on');if(box.classList.contains('on'))setTimeout(()=>box.querySelector('.pV').focus(),50)}
- else if(act==='ed'){closePop();openAg(a)}
- else if(act==='nao'){if(!confirm(a.cli+' não compareceu?'))return;daySave({...a,st:'Faltou',...blankPay},'Falta registrada: '+a.cli)}
+ if(act==='sim'){box.classList.add('on');setTimeout(()=>box.querySelector('.pV').focus(),50)}
+ else if(act==='ed'){if(FECHADO(a.st))box.classList.toggle('on');else{closePop();openAg(a)}}
+ else if(act==='nao'||act==='nao2'){if(!confirm(a.cli+' não compareceu?'))return;daySave({...a,st:'Faltou',...blankPay},'Falta registrada: '+a.cli)}
+ else if(act==='undo'){if(!confirm('Desfazer e voltar '+a.cli+' para pendente?'+(FINAL(a.st)?'\nO valor sai do Financeiro e do Caixa.':'')))return;
+  daySave({...a,st:'Pendente',...blankPay},'Desfeito: '+a.cli+' voltou para pendente')}
  else if(act==='ok'){const pay=payRead(box);if(pay.bad){alert('A soma das formas de pagamento passou do valor cobrado. Ajuste os valores.');return}
   if(!pay.v&&!pay.pa&&!confirm('Valor está zerado. Confirmar assim mesmo?'))return;delete pay.bad;
   daySave({...a,st:'Finalizado',...pay},FINAL(a.st)?'Valores atualizados: '+a.cli:a.cli+' compareceu – lançado no Financeiro')}}
@@ -733,7 +731,6 @@ $('mPrev').addEventListener('click',()=>{VM.setMonth(VM.getMonth()-1);renderAg()
 $('mNext').addEventListener('click',()=>{VM.setMonth(VM.getMonth()+1);renderAg()});
 $('mHoje').addEventListener('click',()=>{VM=today();VM.setDate(1);SEL=today();renderAg()});
 
-/* ---------- API ---------- */
 const CFG={get url(){return STORE.get('apiUrl')||''},get key(){return STORE.get('apiKey')||''}};
 function GS(fn,...args){return new Promise((ok,er)=>{
  if(!CFG.url||!CFG.key){const e=new Error('Acesso não configurado');e.auth=true;er(e);return}
@@ -791,7 +788,6 @@ $('popNovo').addEventListener('click',()=>{closePop();openAg(null,SEL)});
 $('btnNovo').addEventListener('click',()=>openAg(null,SEL));
 $('fab').addEventListener('click',()=>openAg(null,SEL));
 
-/* ---------- Taxas ---------- */
 function renderTx(){$('txList').innerHTML=TAXAS.map((t,i)=>`<div class="txr" data-i="${i}"><input class="tF" value="${esc(t.forma)}" aria-label="Forma de pagamento"><input class="tP" inputmode="decimal" value="${String(t.pct).replace('.',',')}" aria-label="Taxa %"><button type="button" class="sec" data-tdel="${i}" aria-label="Remover" style="padding:4px">✕</button></div>`).join('')}
 function readTx(){return[...$('txList').querySelectorAll('.txr')].map(r=>({forma:r.querySelector('.tF').value.trim().replace(/[|:]/g,' '),pct:Math.min(100,numBR(r.querySelector('.tP').value))})).filter(t=>t.forma)}
 $('txList').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;TAXAS=readTx();TAXAS.splice(+b.dataset.tdel,1);renderTx()});
@@ -800,7 +796,6 @@ $('txSave').addEventListener('click',()=>{const l=readTx();if(!l.length){alert('
  $('txMsg').textContent='⏳ Salvando...';GS('salvarTaxas',l).then(r=>{TAXAS=r&&r.length?r:l;saveTx();renderTx();$('txMsg').textContent='✅ Taxas salvas';setTimeout(()=>$('txMsg').textContent='',3500)})
   .catch(err=>{$('txMsg').textContent='';alert('Não foi possível salvar as taxas (precisa de internet).\n'+(err&&err.message||err))})});
 
-/* ---------- Procedimentos ---------- */
 let HIST=null;
 function proxAlter(proc,d){const l=PRECOS.filter(p=>norm(p.proc)===norm(proc)&&p.d>d).sort((a,b)=>a.d-b.d);return l.length?l[0].d:null}
 function afetados(proc,d){const fim=proxAlter(proc,d);return AGENDA.filter(a=>FINAL(a.st)&&splitP(a.proc).some(p=>norm(p)===norm(proc))&&a.d>=d&&(!fim||a.d<fim))}
@@ -840,7 +835,6 @@ $('fPr').addEventListener('submit',e=>{e.preventDefault();const proc=$('pfP').va
  const go=()=>GS('salvarPreco',{proc,v,desde:iso(d),aplicar:ap}).then(r=>{afterPr(r);prReset();prMsg(`✅ Salvo${r.n?' · '+r.n+' atendimento(s) atualizado(s) no Financeiro':''}`)});
  (PEND.length?flush():Promise.resolve(true)).then(ok=>{if(!ok)throw new Error('há alterações aguardando envio');return go()}).catch(err=>{prMsg('');errNet(err)})});
 
-/* ---------- Sincronização ---------- */
 let BUSY=null;
 const ocupado=()=>POPOPEN||$('agM').classList.contains('on')||!!document.querySelector('.lnc.on')||$('cxAj').classList.contains('on');
 function sync(manual){if(BUSY)return BUSY;if(manual)status('🔄 Atualizando...');
@@ -860,7 +854,6 @@ function sync(manual){if(BUSY)return BUSY;if(manual)status('🔄 Atualizando...'
  .finally(()=>{BUSY=null});return BUSY}
 $('btnRef').addEventListener('click',()=>sync(true));
 
-/* ---------- Painel lateral e abas ---------- */
 const sideIsOpen=()=>$('side').classList.contains('on');
 function sideOpen(){$('side').classList.add('on');$('sideOv').classList.add('on');$('side').setAttribute('aria-hidden','false');$('menuB').setAttribute('aria-expanded','true');
  setTimeout(()=>{const b=$('side').querySelector('.tab.on');if(b)b.focus()},80)}
@@ -868,7 +861,6 @@ function sideClose(refocus){if(!sideIsOpen())return;$('side').classList.remove('
 $('menuB').addEventListener('click',()=>sideIsOpen()?sideClose(true):sideOpen());
 $('sideX').addEventListener('click',()=>sideClose(true));
 $('sideOv').addEventListener('click',()=>sideClose(true));
-/* arrastar para a esquerda fecha o painel */
 let tx0=null;$('side').addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});
 $('side').addEventListener('touchend',e=>{if(tx0!=null&&e.changedTouches[0].clientX-tx0<-60)sideClose(false);tx0=null},{passive:true});
 const PANES={age:'pAge',fin:'pFin',cx:'pCx',proc:'pProc'};
@@ -888,7 +880,6 @@ $('acSair').addEventListener('click',()=>{if(PEND.length&&!confirm('Há '+PEND.l
  ['apiKey','dashAg','dashMv','dashPend','dashPr','dashTx','dashLast'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});location.reload()});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 
-/* ---------- Início ---------- */
 AGENDA=applyPend(AGENDA);MOVS=applyPendM(MOVS);
 resetForm();sxReset();fillProcs();merge();fillFilters();renderAg();fillCli();prReset();renderPr();renderTx();renderCx();showTab('age');netUpd();
 if(AGENDA.length){$('load').style.display='none';status('⏳ Mostrando últimos dados, buscando atualização...')}
