@@ -106,6 +106,11 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 #sxTS.on{background:var(--rd);border-color:var(--rd);color:#fff}#sxTE.on{background:var(--gr);border-color:var(--gr);color:#fff}
 .mv{display:grid;grid-template-columns:52px minmax(0,1fr) auto 36px 36px;gap:6px;align-items:center;padding:8px 4px;border-bottom:1px solid #f3dcc6;font-size:13px}
 .mv .dt{color:#8a6a50;font-size:12px}.mv .vl{font-weight:700;white-space:nowrap}.mv .vl.s{color:var(--rd)}.mv .vl.e{color:var(--gr)}.mv .vl.a{color:#5b3c99}
+.cli{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:10px 4px;border-bottom:1px solid #f3dcc6;font-size:13px}
+.cli b{font-size:14px;color:var(--dk)}.cli small{color:#8a6a50}.cliA{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.cliA a,.cliA button{width:38px;height:38px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid var(--or);color:var(--or);text-decoration:none;font-size:16px}
+.cliA a.wa{border-color:#25a244;color:#25a244}.cliA button.del{border-color:var(--rd);color:var(--rd)}
+.cliNo{color:#b9770e}
 .mv button{width:36px;height:36px;padding:0;border-radius:50%;background:#fff;border:1px solid var(--or);color:var(--or)}.mv button.del{border-color:var(--rd);color:var(--rd)}
 .prg{display:grid;grid-template-columns:1fr 2fr;gap:14px}@media(max-width:900px){.prg{grid-template-columns:1fr}}
 .pr{border:1px solid #f3dcc6;border-radius:10px;padding:10px;margin-bottom:8px}
@@ -162,6 +167,7 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
   <button type="button" class="tab on" data-t="age" aria-current="page">📅 Agenda</button>
   <button type="button" class="tab" data-t="fin">📊 Financeiro</button>
   <button type="button" class="tab" data-t="cx">💵 Caixa</button>
+  <button type="button" class="tab" data-t="cli">👩 Clientes</button>
   <button type="button" class="tab" data-t="proc">💲 Valores e taxas</button>
  </div>
  <p id="sideV"></p>
@@ -254,6 +260,26 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
    <div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0;flex:1">Movimentos</h3><select id="cxMes" aria-label="Mês"></select></div>
     <div id="mvList"></div></div>
   </div>
+ </div>
+</div>
+
+<div id="pCli" style="display:none">
+ <div class="cxg">
+  <div class="card" style="align-self:start"><h3 id="clTit">➕ Nova cliente</h3>
+   <form id="fCl" class="fm" autocomplete="off">
+    <label class="full">Nome<input id="clN" required placeholder="Nome da cliente"></label>
+    <label class="full">Telefone / WhatsApp<input id="clT" inputmode="tel" placeholder="(42) 99999-0000"></label>
+    <label class="full">Observação<textarea id="clO" rows="2" placeholder="Ex.: alergia, preferências..."></textarea></label>
+    <div class="full" id="clAW" style="display:none"><label class="chk"><input type="checkbox" id="clA" checked> Atualizar nome e telefone nos agendamentos futuros desta cliente</label></div>
+    <div class="full" style="display:flex;gap:6px;flex-wrap:wrap"><button type="submit">💾 Salvar cliente</button><button type="button" class="sec" id="clNovo">Limpar</button></div>
+    <span id="clMsg" class="full" style="font-size:12px;color:var(--gr)" aria-live="polite"></span>
+   </form>
+   <p style="font-size:12px;color:#8a6a50;margin:10px 0 0">Clientes novas também entram aqui sozinhas quando você faz o primeiro agendamento delas.</p>
+  </div>
+  <div class="card"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px"><h3 style="margin:0;flex:1">Clientes (<span id="clCount">0</span>)</h3>
+   <input id="clBusca" placeholder="Buscar nome ou telefone..." aria-label="Buscar cliente" style="flex:1;min-width:160px">
+   <label class="chk" style="font-size:12px!important"><input type="checkbox" id="clSemTel"> só sem telefone</label></div>
+   <div id="clList"></div></div>
  </div>
 </div>
 
@@ -351,8 +377,8 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 <script>
 window.onerror=function(m,s,l){var d=document.getElementById('load');if(d){d.style.display='flex';d.innerHTML='⚠ Erro: '+m+' (linha '+l+')<br><small>Mande um print deste erro.</small>';}};
 var STORE={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const SITE_VERSAO=17;
-const SITE_BUILD=22;
+const SITE_VERSAO=18;
+const SITE_BUILD=23;
 
 const $=id=>document.getElementById(id);
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -421,6 +447,8 @@ const pagDet=l=>l.length>1?l.map(p=>esc(p.f)+' '+brl(p.v)).join(' + '):l.length?
 function fromCache(k,fn){try{return (JSON.parse(STORE.get(k)||'[]')||[]).map(fn).filter(x=>x.d)}catch(e){return[]}}
 let AGENDA=fromCache('dashAg',a=>({...a,d:toDate(a.d)}));
 let MOVS=fromCache('dashMv',m=>({...m,d:toDate(m.d)}));
+let CLIS=(()=>{try{const c=JSON.parse(STORE.get('dashCli')||'[]');return Array.isArray(c)?c:[]}catch(e){return[]}})();
+const saveCl=()=>STORE.set('dashCli',JSON.stringify(CLIS));
 let PRECOS=fromCache('dashPr',p=>({...p,d:toDate(p.d)}));
 if(!PRECOS.length)PRECOS=Object.entries(PADRAO).map(([proc,v],i)=>({id:'p'+i,proc,v,d:new Date(2020,0,1),ativo:true}));
 let TAXAS=(()=>{try{const t=JSON.parse(STORE.get('dashTx')||'null');return Array.isArray(t)&&t.length?t:TAXAS_PADRAO}catch(e){return TAXAS_PADRAO}})();
@@ -432,9 +460,10 @@ const saveTx=()=>STORE.set('dashTx',JSON.stringify(TAXAS));
 let PEND=(()=>{try{const p=JSON.parse(STORE.get('dashPend')||'[]');return Array.isArray(p)?p:[]}catch(e){return[]}})();
 let FLUSHERR='',VERWARN='',LASTSYNC=+(STORE.get('dashLast')||0);
 const savePend=()=>STORE.set('dashPend',JSON.stringify(PEND));
-const opId=op=>op.t==='save'?op.a.id:op.t==='del'?op.id:op.t==='msave'?'m:'+op.m.id:'m:'+op.id;
+const opId=op=>op.t==='save'?op.a.id:op.t==='del'?op.id:op.t==='msave'?'m:'+op.m.id:op.t==='mdel'?'m:'+op.id:op.t==='csave'?'c:'+op.c.id:'c:'+op.id;
 const isPend=id=>PEND.some(p=>opId(p)===id);
 function applyPend(list){PEND.forEach(op=>{if(op.t==='save'){const a={...op.a,d:toDate(op.a.d)};list=list.filter(x=>x.id!==a.id);list.push(a)}else if(op.t==='del')list=list.filter(x=>x.id!==op.id)});return list}
+function applyPendC(list){PEND.forEach(op=>{if(op.t==='csave'){list=list.filter(x=>x.id!==op.c.id);list.push({id:op.c.id,nome:op.c.nome,tel:op.c.tel,obs:op.c.obs,desde:op.c.desde||''})}else if(op.t==='cdel')list=list.filter(x=>x.id!==op.id)});return list}
 function applyPendM(list){PEND.forEach(op=>{if(op.t==='msave'){const m={...op.m,d:toDate(op.m.d)};list=list.filter(x=>x.id!==m.id);list.push(m)}else if(op.t==='mdel')list=list.filter(x=>x.id!==op.id)});return list}
 function netUpd(){const n=PEND.length,off=navigator.onLine===false,b=$('offBar');
  if(!n&&!off&&!FLUSHERR&&!VERWARN){b.style.display='none';return}
@@ -445,16 +474,18 @@ function netUpd(){const n=PEND.length,off=navigator.onLine===false,b=$('offBar')
 function queue(op){PEND=PEND.filter(p=>opId(p)!==opId(op));PEND.push(op);savePend();netUpd();return flush()}
 let FLUSHING=null;
 function flush(){if(FLUSHING)return FLUSHING;if(!PEND.length){netUpd();return Promise.resolve(true)}
- FLUSHING=(async()=>{let lastA=null,lastM=null;
+ FLUSHING=(async()=>{let lastA=null,lastM=null,lastC=null;
   while(PEND.length){const op=PEND[0];
    try{if(op.t==='save')lastA=await GS('salvarAg',op.a);else if(op.t==='del')lastA=await GS('excluirAg',op.id);
-    else if(op.t==='msave')lastM=await GS('salvarMov',op.m);else lastM=await GS('excluirMov',op.id)}
+    else if(op.t==='msave')lastM=await GS('salvarMov',op.m);else if(op.t==='mdel')lastM=await GS('excluirMov',op.id);
+    else if(op.t==='csave'){const r=await GS('salvarCli',op.c);lastC=r.clis;if(r.ag)lastA=r.ag}else if(op.t==='cdel')lastC=(await GS('excluirCli',op.id)).clis}
    catch(e){if(!isNetErr(e)&&!(e&&e.auth))FLUSHERR='A planilha recusou uma alteração ('+(e&&e.message||e)+'). Confira se o Código.gs mais recente foi colado no Apps Script e publicado como "Nova versão".';
     netUpd();return false}
    PEND=PEND.filter(p=>p!==op);savePend()}
   FLUSHERR='';
   if(lastA){AGENDA=applyPend(agFromServer(lastA));saveAg();renderAg();refreshFin();renderPop();fillCli()}
   if(lastM){MOVS=applyPendM(mvFromServer(lastM));saveMv()}
+  if(lastC){CLIS=applyPendC(lastC);saveCl();renderCli();fillCli()}
   renderCx();netUpd();return true})().finally(()=>{FLUSHING=null});
  return FLUSHING}
 window.addEventListener('online',()=>{netUpd();sync()});
@@ -753,7 +784,7 @@ function sesInfo(){const s=intIn($('aSes').value),t=intIn($('aTot').value);
 function sugSes(){if(EDIT||$('aSes').value||$('aTot').value)return;const cli=$('aC').value.trim(),proc=joinP(getProcs());if(!cli||!proc)return;
  const u=ultimaSes(cli,proc,null);if(u&&u.ses<u.tot){$('aSes').value=u.ses+1;$('aTot').value=u.tot;sesInfo();$('aSesInfo').textContent='Sugerido pelo pacote em andamento · '+$('aSesInfo').textContent}}
 ['aSes','aTot'].forEach(i=>$(i).addEventListener('input',sesInfo));
-function fillCli(){const m={};AGENDA.forEach(a=>m[a.cli]=1);$('dlCli').innerHTML=Object.keys(m).sort().map(c=>`<option value="${esc(c)}">`).join('')}
+function fillCli(){const m={};CLIS.forEach(c=>m[norm(c.nome)]=c.nome);AGENDA.forEach(a=>{const k=norm(a.cli);if(k&&!m[k])m[k]=a.cli});$('dlCli').innerHTML=Object.values(m).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(c=>`<option value="${esc(c)}">`).join('')}
 let FINREC=null;
 const formDate=()=>toDate($('aD').value)||today();
 function finBox(a){$('finBox').innerHTML=payHtml(a||{},priceSum(joinP(getProcs()),formDate()));FINREC=payBind($('finBox'))}
@@ -761,7 +792,7 @@ function finVis(keep){const on=FINAL($('aS').value);$('finBox').style.display=on
 $('aS').addEventListener('change',()=>finVis());
 function resetForm(d){EDIT=null;$('fAg').reset();$('finBox').style.display='none';$('finBox').innerHTML='';$('aD').value=iso(d||SEL);setProcs('');$('aSesInfo').textContent='';$('fTit').textContent='➕ Novo agendamento';$('aDel').style.display='none'}
 $('aD').addEventListener('change',()=>updProcs(false));
-$('aC').addEventListener('change',()=>{sugSes();if($('aT').value)return;const a=[...AGENDA].reverse().find(x=>x.cli===$('aC').value&&x.tel);if(a)$('aT').value=a.tel});
+$('aC').addEventListener('change',()=>{sugSes();if($('aT').value)return;const t=telDe($('aC').value);if(t)$('aT').value=t});
 function agForm(show){$('fAg').style.display=show?'':'none';$('agOk').style.display=show?'none':''}
 function openAg(a,d){if(a){EDIT=a.id;$('fAg').reset();$('aD').value=iso(a.d);$('aH').value=a.h;$('aC').value=a.cli;
   setProcs(a.proc);$('aSes').value=a.ses||'';$('aTot').value=a.tot||'';sesInfo();$('aT').value=a.tel||'';$('aS').value=a.st||'Pendente';$('aO').value=a.obs||'';
@@ -780,6 +811,51 @@ $('cal').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;c
 $('mPrev').addEventListener('click',()=>{VM.setMonth(VM.getMonth()-1);renderAg()});
 $('mNext').addEventListener('click',()=>{VM.setMonth(VM.getMonth()+1);renderAg()});
 $('mHoje').addEventListener('click',()=>{VM=today();VM.setDate(1);SEL=today();renderAg()});
+
+/* ---------- Clientes ---------- */
+const cliDe=nome=>CLIS.find(c=>norm(c.nome)===norm(nome));
+function telDe(nome){const c=cliDe(nome);if(c&&c.tel)return c.tel;const a=[...AGENDA].sort((x,y)=>x.d-y.d).reverse().find(x=>norm(x.cli)===norm(nome)&&x.tel);return a?a.tel:''}
+/* cadastro automático local (o servidor faz o mesmo na planilha) */
+function cliLocal(nome,tel){nome=String(nome||'').trim();if(!nome)return;const c=cliDe(nome);
+ if(!c){CLIS.push({id:'tmp',nome,tel:String(tel||'').trim(),obs:'',desde:iso(today())});saveCl()}else if(tel&&!c.tel){c.tel=String(tel).trim();saveCl()}fillCli();renderCli()}
+let CLEDIT=null;
+function clReset(){CLEDIT=null;$('fCl').reset();$('clA').checked=true;$('clAW').style.display='none';$('clTit').textContent='➕ Nova cliente'}
+$('clNovo').addEventListener('click',clReset);
+function cliStats(nome){const k=norm(nome),l=AGENDA.filter(a=>norm(a.cli)===k&&!CANC(a.st)),t=today();
+ const past=l.filter(a=>FINAL(a.st)).sort((a,b)=>b.d-a.d),fut=l.filter(a=>a.d>=t&&!FECHADO(a.st)).sort(byHora);
+ return{n:past.length,ult:past[0],prox:fut[0],gasto:past.reduce((s,a)=>s+liqOf(a),0)}}
+function renderCli(){if(!$('clList'))return;const b=norm($('clBusca').value),dg=$('clBusca').value.replace(/\D/g,''),so=$('clSemTel').checked;
+ const l=CLIS.filter(c=>(!b||norm(c.nome).includes(b)||(dg.length>=3&&String(c.tel||'').replace(/\D/g,'').includes(dg)))&&(!so||!telNum(c.tel)))
+  .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+ $('clCount').textContent=CLIS.length;
+ $('clList').innerHTML=l.length?l.map(c=>{const st=cliStats(c.nome),n=telNum(c.tel),dm=d=>d.toLocaleDateString('pt-BR').slice(0,5);
+  const info=[st.n?st.n+' atendimento(s)':'sem atendimento finalizado',st.ult?'último '+dm(st.ult.d):'',st.prox?'<b style="color:var(--gr)">próximo '+dm(st.prox.d)+' '+esc(st.prox.h)+'</b>':''].filter(Boolean).join(' · ');
+  return `<div class="cli" data-id="${esc(c.id)}"><div><b>${esc(c.nome)}</b>${isPend('c:'+c.id)?' <span class="pill pend">📴 não enviado</span>':''}<br>
+   <small>${c.tel?'📞 '+esc(c.tel):'<span class="cliNo">sem telefone</span>'}</small><br><small>${info}</small>${c.obs?'<br><small><i>'+esc(c.obs)+'</i></small>':''}</div>
+   <div class="cliA">${n?`<a class="wa" href="https://wa.me/55${n}" target="_blank" rel="noopener" title="Abrir WhatsApp" aria-label="WhatsApp de ${esc(c.nome)}">💬</a>`:''}
+   <button type="button" data-c="ag" title="Agendar" aria-label="Agendar ${esc(c.nome)}">📅</button>
+   <button type="button" data-c="ed" title="Editar" aria-label="Editar ${esc(c.nome)}">✏️</button>
+   <button type="button" class="del" data-c="del" title="Excluir" aria-label="Excluir ${esc(c.nome)}">🗑</button></div></div>`}).join('')
+  :`<p style="color:#999;font-size:13px">${CLIS.length?'Nenhuma cliente encontrada.':'Nenhuma cliente cadastrada ainda.'}</p>`}
+$('clBusca').addEventListener('input',renderCli);$('clSemTel').addEventListener('change',renderCli);
+$('clList').addEventListener('click',e=>{const b=e.target.closest('button[data-c]');if(!b)return;const c=CLIS.find(x=>x.id===b.closest('.cli').dataset.id);if(!c)return;
+ if(b.dataset.c==='ag'){openAg(null,today());$('aC').value=c.nome;$('aT').value=c.tel||'';sugSes()}
+ else if(b.dataset.c==='ed'){CLEDIT=c.id;$('clN').value=c.nome;$('clT').value=c.tel||'';$('clO').value=c.obs||'';$('clAW').style.display='';$('clTit').textContent='✏️ Editar cliente';
+  $('fCl').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('clT').focus(),300)}
+ else{if(!confirm('Excluir '+c.nome+' do cadastro? Os agendamentos dela não são apagados.'))return;
+  CLIS=CLIS.filter(x=>x.id!==c.id);saveCl();renderCli();fillCli();if(CLEDIT===c.id)clReset();
+  if(c.id!=='tmp')queue({t:'cdel',id:c.id}).then(ok=>status(ok?'🗑 Cliente excluída':'📴 Exclusão guardada no aparelho'))}});
+$('fCl').addEventListener('submit',e=>{e.preventDefault();const nome=$('clN').value.trim().replace(/\s+/g,' '),tel=$('clT').value.trim(),obs=$('clO').value.trim();if(!nome)return;
+ if(tel&&!telNum(tel)&&!confirm('O telefone parece incompleto (use DDD + número). Salvar assim mesmo?'))return;
+ const old=CLEDIT?CLIS.find(x=>x.id===CLEDIT):null;
+ const dup=CLIS.find(x=>x.id!==CLEDIT&&norm(x.nome)===norm(nome));
+ if(dup&&!confirm('Já existe uma cliente chamada '+dup.nome+'. Salvar mesmo assim?'))return;
+ const c={id:CLEDIT&&CLEDIT!=='tmp'?CLEDIT:'c'+newId(),nome,tel,obs,antigo:old?old.nome:'',aplicarAgenda:!!old&&$('clA').checked,desde:old?old.desde:iso(today())};
+ CLIS=CLIS.filter(x=>x.id!==CLEDIT&&x.id!==c.id);CLIS.push({id:c.id,nome,tel,obs,desde:c.desde});saveCl();
+ if(c.aplicarAgenda){const k=norm(c.antigo||nome),t=today();let mud=false;
+  AGENDA.forEach(a=>{if(norm(a.cli)!==k)return;if(norm(c.antigo)!==norm(nome)){a.cli=nome;mud=true}if(a.d>=t&&tel&&a.tel!==tel){a.tel=tel;mud=true}});if(mud){saveAg();renderAg()}}
+ renderCli();fillCli();const ed=!!old;clReset();$('clMsg').textContent='⏳ Salvando...';
+ queue({t:'csave',c}).then(ok=>{$('clMsg').textContent=ok?(ed?'✅ Cliente atualizada':'✅ Cliente cadastrada'):'📴 Guardado no aparelho – envia assim que possível';setTimeout(()=>$('clMsg').textContent='',4000)})});
 
 const CFG={get url(){return STORE.get('apiUrl')||''},get key(){return STORE.get('apiKey')||''}};
 function GS(fn,...args){return new Promise((ok,er)=>{
@@ -812,7 +888,7 @@ $('fAg').addEventListener('submit',e=>{e.preventDefault();const d=toDate($('aD')
   delete pay.bad;Object.assign(reg,pay);if(!reg.v&&!reg.pa&&!confirm('Valor está zerado. Salvar assim mesmo?'))return}
  const conf=AGENDA.find(a=>a.id!==reg.id&&key(a.d)===key(reg.d)&&a.h===reg.h&&!CANC(a.st));
  if(conf&&!confirm(`Já existe ${conf.cli} às ${conf.h} nesse dia. Salvar mesmo assim?`))return;
- const eraEdit=!!EDIT;AGENDA=AGENDA.filter(a=>a.id!==reg.id);AGENDA.push(reg);saveAg();
+ const eraEdit=!!EDIT;AGENDA=AGENDA.filter(a=>a.id!==reg.id);AGENDA.push(reg);saveAg();cliLocal(reg.cli,reg.tel);
  const p=queue({t:'save',a:{...reg,d:iso(reg.d)}});
  SEL=new Date(reg.d);VM=new Date(reg.d);VM.setDate(1);refreshFin();renderAg();renderPop();fillCli();
  if(eraEdit){closeAg();status('⏳ Salvando alterações...')}
@@ -898,11 +974,12 @@ const ocupado=()=>POPOPEN||$('agM').classList.contains('on')||!!document.querySe
 function sync(manual){if(BUSY)return BUSY;if(manual)status('🔄 Atualizando...');
  BUSY=(async()=>{try{if(PEND.length)await flush();
   const r=await GS('carregar');
-  VERWARN=(!r||r.versao!==SITE_VERSAO)?'O Código.gs do Apps Script está desatualizado (o caixa e a divisão do pagamento não vão sincronizar entre os aparelhos). Cole o Código.gs mais recente e publique como "Nova versão".':'';
+  VERWARN=(!r||r.versao!==SITE_VERSAO)?'O Código.gs do Apps Script está desatualizado (caixa, clientes e divisão do pagamento podem não sincronizar). Cole o Código.gs mais recente e publique como "Nova versão".':'';
   if(r.taxas&&r.taxas.length){TAXAS=r.taxas;saveTx();renderTx()}
   if(r.precos&&r.precos.length){PRECOS=prFromServer(r.precos);savePr();fillProcs();renderPr()}
   AGENDA=applyPend(agFromServer(r.ag));saveAg();
   if(Array.isArray(r.movs)){MOVS=applyPendM(mvFromServer(r.movs));saveMv()}
+  if(Array.isArray(r.clis)){CLIS=applyPendC(r.clis);saveCl();renderCli()}
   LASTSYNC=Date.now();STORE.set('dashLast',String(LASTSYNC));
   refreshFin();renderAg();renderPop();fillCli();
   const nAb=AGENDA.filter(ABERTA).length;
@@ -921,13 +998,13 @@ $('sideX').addEventListener('click',()=>sideClose(true));
 $('sideOv').addEventListener('click',()=>sideClose(true));
 let tx0=null;$('side').addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});
 $('side').addEventListener('touchend',e=>{if(tx0!=null&&e.changedTouches[0].clientX-tx0<-60)sideClose(false);tx0=null},{passive:true});
-const PANES={age:'pAge',fin:'pFin',cx:'pCx',proc:'pProc'};
+const PANES={age:'pAge',fin:'pFin',cx:'pCx',cli:'pCli',proc:'pProc'};
 function showTab(t){document.querySelectorAll('.tab').forEach(x=>{const on=x.dataset.t===t;x.classList.toggle('on',on);if(on){x.setAttribute('aria-current','page');$('secT').textContent=x.textContent}else x.removeAttribute('aria-current')});
  Object.entries(PANES).forEach(([k,id])=>$(id).style.display=k===t?'':'none');
  $('fab').classList.toggle('vis',t==='age');
  ['filtros','btnFil','btnCsv'].forEach(i=>$(i).style.display=t==='fin'?'':'none');
  $('btnEye').style.display=t==='fin'||t==='cx'?'':'none';
- if(t==='fin')render();if(t==='age')renderAg();if(t==='cx'){renderCx();if(CFG.key)sync()}if(t==='proc'){renderPr();renderTx();$('tplT').value=WA_TPL;tplPrev()}window.scrollTo(0,0)}
+ if(t==='fin')render();if(t==='age')renderAg();if(t==='cx'){renderCx();if(CFG.key)sync()}if(t==='cli')renderCli();if(t==='proc'){renderPr();renderTx();$('tplT').value=WA_TPL;tplPrev()}window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);sideClose(false)}));
 $('btnFil').addEventListener('click',()=>$('filtros').classList.toggle('on'));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sideIsOpen())sideClose(true);else if($('agM').classList.contains('on'))closeAg();else if(POPOPEN)closePop()});
@@ -935,11 +1012,11 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sideIsOpen
 $('acTroca').addEventListener('click',()=>showSetup(''));
 $('acSair').addEventListener('click',()=>{if(PEND.length&&!confirm('Há '+PEND.length+' alteração(ões) ainda não enviadas. Se sair, elas serão perdidas. Sair mesmo assim?'))return;
  if(!confirm('Sair deste aparelho? A senha e os dados guardados aqui serão apagados.'))return;
- ['apiKey','dashAg','dashMv','dashPend','dashPr','dashTx','dashLast'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});location.reload()});
+ ['apiKey','dashAg','dashMv','dashCli','dashPend','dashPr','dashTx','dashLast'].forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});location.reload()});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{}));
 
-AGENDA=applyPend(AGENDA);MOVS=applyPendM(MOVS);
-resetForm();sxReset();fillProcs();merge();fillFilters();renderAg();fillCli();prReset();renderPr();renderTx();renderCx();showTab('age');netUpd();
+AGENDA=applyPend(AGENDA);MOVS=applyPendM(MOVS);CLIS=applyPendC(CLIS);
+resetForm();sxReset();fillProcs();merge();fillFilters();renderAg();fillCli();prReset();renderPr();renderTx();renderCx();clReset();renderCli();showTab('age');netUpd();
 if(AGENDA.length){$('load').style.display='none';status('⏳ Mostrando últimos dados, buscando atualização...')}
 const T0=Date.now(),tick=setInterval(()=>{if($('load').style.display==='none'){clearInterval(tick);return}
  const s=Math.round((Date.now()-T0)/1000);$('loadT').textContent=s+'s'+(s>40?' – está demorando demais. Verifique a internet ou me mande um print.':'')},1000);
