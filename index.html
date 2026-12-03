@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Agenda Andressa">
 <title>Estética Andressa – Dashboard</title>
 <style>
-:root{color-scheme:light only;--or:#F28C28;--or2:#FBD5B0;--or3:#FFF4EA;--dk:#5a2d0c;--tx:#3b2a1e;--rd:#c0392b;--gr:#1e8449}
+:root{color-scheme:light only;--or:#F28C28;--or2:#FBD5B0;--or3:#FFF4EA;--dk:#5a2d0c;--tx:#3b2a1e;--rd:#c0392b;--gr:#1e8449;--wa:#1f9e52}
 *{box-sizing:border-box}body{margin:0;font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--or3);color:var(--tx)}
 header{background:linear-gradient(120deg,#F28C28,#f5a65b);color:#fff;padding:calc(16px + env(safe-area-inset-top)) 24px 16px;display:flex;align-items:center;gap:14px}
 header h1{margin:0;font-size:20px}header small{opacity:.95;font-weight:600}
@@ -21,7 +21,7 @@ header h1{margin:0;font-size:20px}header small{opacity:.95;font-weight:600}
 select,input,button,textarea{padding:8px 10px;border:1px solid #e3c2a3;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:var(--tx)}
 input[readonly]{background:#f4efe9;color:#5a2d0c;font-weight:600}
 button{background:var(--or);color:#fff;border:none;cursor:pointer;font-weight:600}button.sec{background:#fff;color:var(--or);border:1px solid var(--or)}
-button:focus-visible,input:focus-visible,select:focus-visible,.cal .c:focus-visible{outline:2px solid var(--dk);outline-offset:1px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,.cal .c:focus-visible{outline:2px solid var(--dk);outline-offset:1px}
 #logo{height:84px;width:84px;object-fit:contain;border-radius:50%;flex:0 0 auto}
 #offBar{display:none;background:#fff3cd;border:1px solid #e0b84c;color:#6b4e00;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:13px}
 #sideOv{display:none;position:fixed;inset:0;background:#0006;z-index:45}#sideOv.on{display:block}
@@ -62,7 +62,12 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 .ag{display:grid;grid-template-columns:2fr 1fr;gap:14px}@media(max-width:900px){.ag{grid-template-columns:1fr}}
 .it{display:flex;gap:10px;padding:8px;border-bottom:1px solid #f3dcc6;font-size:13px;cursor:pointer}.it:hover{background:#fff4ea}.it .hr{font-weight:700;color:var(--dk);min-width:48px}
 .pill{font-size:11px;padding:1px 7px;border-radius:10px;background:#eee;white-space:nowrap}
-.pill.ses{background:#e8e0f7;color:#5b3c99}.pill.ab{background:var(--rd);color:#fff}.pill.pend{background:#fff3cd;color:#6b4e00}
+.pill.ses{background:#e8e0f7;color:#5b3c99}.pill.ab{background:var(--rd);color:#fff}.pill.pend{background:#fff3cd;color:#6b4e00}.pill.cf{background:#d4efdf;color:var(--gr)}
+/* WhatsApp: pedir confirmação */
+.waRow{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.waB{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:5px 10px;min-height:32px;border-radius:16px;background:var(--wa);color:#fff;text-decoration:none;font-weight:600;border:1px solid var(--wa);cursor:pointer}
+.waB.sent{background:#e8f8ee;color:var(--gr)}
+.cfB{font-size:12px;padding:5px 10px;min-height:32px;border-radius:16px;background:#fff;color:var(--gr);border:1px solid var(--gr)}
 .fm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fm label{font-size:12px;color:#8a6a50;display:flex;flex-direction:column;gap:3px}.fm .full{grid-column:1/-1}.fm input,.fm select,.fm textarea{width:100%}
 .filtros{display:contents}#btnFil{display:none}
 #fab{display:none;position:fixed;right:16px;bottom:calc(24px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;font-size:28px;align-items:center;justify-content:center;box-shadow:0 4px 12px #0003;z-index:14;padding:0}#fab.vis{display:flex}
@@ -109,6 +114,8 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 .prH{margin-top:8px;background:#fff8f1;border-radius:8px;padding:6px 10px;font-size:13px}.prH div{display:flex;align-items:center;gap:8px;padding:3px 0}
 .mini{padding:2px 8px!important;font-size:12px!important;min-height:0!important;margin-left:auto}
 .txr{display:grid;grid-template-columns:1fr 90px 34px;gap:6px;margin-bottom:5px;align-items:center}.txr input{width:100%;min-width:0}.rwH{font-size:11px;color:#8a6a50;font-weight:600}
+#tplT{width:100%;min-height:130px;font-size:14px;line-height:1.4}
+#tplPrev{white-space:pre-wrap;background:#e8f8ee;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:6px;border:1px solid #bfe8cf}
 #setup{z-index:50}#setup .box{width:min(440px,100%)}#setup label{font-size:13px;color:#8a6a50;display:flex;flex-direction:column;gap:4px;margin-bottom:10px}#setup input{width:100%;font-size:16px}
 .modal{display:none;position:fixed;inset:0;background:#0007;z-index:30;align-items:center;justify-content:center;padding:10px}.modal.on{display:flex}
 .modal .box{background:#fff;border-radius:14px;width:min(560px,100%);max-height:92vh;display:flex;flex-direction:column;box-shadow:0 10px 30px #0004}
@@ -195,7 +202,7 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
    <p style="font-size:11px;color:#8a6a50;margin:6px 0 0"><b>Liquidado</b> = atendimentos finalizados (já descontadas taxas e descontos). <b>Previsto</b> = liquidado + atendimentos ainda não concluídos, pelo valor da tabela. Faltas e cancelados não contam.</p></div>
   <div>
    <div class="card" style="margin-bottom:14px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h3 id="dTit" style="margin:0;flex:1"></h3><button type="button" id="btnNovo" style="padding:6px 10px">➕ Agendar</button></div>
-    <p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar / desfazer</p>
+    <p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar / desfazer · 📲 pedir confirmação</p>
     <div id="dList"></div></div>
    <div class="card"><h3 id="nTit">Próximo dia</h3><div id="nList"></div></div>
   </div>
@@ -264,6 +271,15 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
      <span id="pfMsg" class="full" style="font-size:12px;color:var(--gr)" aria-live="polite"></span>
     </form><datalist id="dlProc"></datalist>
    </div>
+   <div class="card" style="margin-bottom:14px"><h3>📲 Mensagem de confirmação (WhatsApp)</h3>
+    <p style="font-size:12px;color:#8a6a50;margin:0 0 6px">Use <b>{nome}</b>, <b>{dia}</b>, <b>{hora}</b>, <b>{procedimento}</b> e <b>{sessao}</b> – eles são trocados pelos dados do agendamento.</p>
+    <label for="tplT" style="font-size:12px;color:#8a6a50">Texto da mensagem</label>
+    <textarea id="tplT"></textarea>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button type="button" id="tplS">💾 Salvar mensagem</button><button type="button" class="sec" id="tplR">↺ Voltar ao padrão</button></div>
+    <span id="tplM" style="font-size:12px;color:var(--gr)" aria-live="polite"></span>
+    <div style="font-size:12px;color:#8a6a50;margin-top:8px">Exemplo de como a cliente recebe:</div>
+    <div id="tplPrev"></div>
+   </div>
    <div class="card" style="margin-bottom:14px"><h3>🔐 Acesso deste aparelho</h3>
     <p style="font-size:12px;color:#8a6a50;margin:0 0 8px">Use para trocar a senha ou o link da API. "Sair" apaga deste aparelho a senha e os dados guardados.</p>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="sec" id="acTroca">🔑 Trocar senha / link</button><button type="button" class="sec" id="acSair" style="color:var(--rd);border-color:var(--rd)">🚪 Sair deste aparelho</button></div>
@@ -285,7 +301,7 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 
 <div id="pop" class="modal" role="dialog" aria-modal="true" aria-labelledby="popT"><div class="box">
  <div class="hd"><h3 id="popT"></h3><button type="button" class="sec" id="popX" aria-label="Fechar">✕</button></div>
- <div class="bd"><p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar / desfazer</p><div id="popB"></div></div>
+ <div class="bd"><p class="legend"><b style="color:var(--gr)">✓</b> compareceu · <b style="color:var(--rd)">✗</b> não compareceu · ✏️ editar / desfazer · 📲 pedir confirmação</p><div id="popB"></div></div>
  <div class="ft"><button type="button" id="popNovo">➕ Agendar neste dia</button><span style="flex:1"></span><button type="button" class="sec" id="popF">Fechar</button></div>
 </div></div>
 
@@ -311,7 +327,8 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
   </form>
   <div id="agOk" style="display:none">
    <div style="font-size:46px">✅</div><h3>Horário marcado!</h3>
-   <p id="okD" style="margin:4px 0;font-size:15px"></p><p id="okS" style="font-size:12px;color:#8a6a50;margin:4px 0 16px" aria-live="polite"></p>
+   <p id="okD" style="margin:4px 0;font-size:15px"></p><p id="okS" style="font-size:12px;color:#8a6a50;margin:4px 0 12px" aria-live="polite"></p>
+   <div id="okWa" style="margin-bottom:14px"></div>
    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button type="button" class="sec" id="okFim">Encerrar agendamento</button><button type="button" id="okOutro">➕ Agendar outro cliente</button></div>
   </div>
  </div>
@@ -335,7 +352,7 @@ td{padding:6px 7px;border-bottom:1px solid #f3dcc6}tr:nth-child(even) td{backgro
 window.onerror=function(m,s,l){var d=document.getElementById('load');if(d){d.style.display='flex';d.innerHTML='⚠ Erro: '+m+' (linha '+l+')<br><small>Mande um print deste erro.</small>';}};
 var STORE={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const SITE_VERSAO=17;
-const SITE_BUILD=21;
+const SITE_BUILD=22;
 
 const $=id=>document.getElementById(id);
 const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -354,6 +371,7 @@ const nowHM=()=>{const n=new Date();return String(n.getHours()).padStart(2,'0')+
 const status=t=>$('st').textContent=t;
 const FINAL=st=>/finaliz|realiz/.test(norm(st));
 const FALTA=st=>/falt/.test(norm(st)),CANC=st=>/cancel/.test(norm(st));
+const CONF=st=>/confirm/.test(norm(st));
 const FECHADO=st=>FINAL(st)||FALTA(st)||CANC(st);
 const ABERTA=a=>!FECHADO(a.st)&&(a.d<today()||(key(a.d)===key(today())&&!!a.h&&a.h<=nowHM()));
 const numBR=v=>{if(typeof v==='number')return isFinite(v)?Math.max(0,v):0;let t=String(v||'').replace(/R\$|%|\s/g,'');if(!t)return 0;if(t.includes(','))t=t.replace(/\./g,'').replace(',','.');const n=parseFloat(t);return isNaN(n)||!isFinite(n)?0:Math.max(0,n)};
@@ -369,6 +387,29 @@ const sesTxt=a=>a.tot?`Sessão ${a.ses||'?'}/${a.tot}`:a.ses?`Sessão ${a.ses}`:
 const sesPill=a=>{const t=sesTxt(a);return t?` <span class="pill ses">${t}${a.tot&&a.ses===a.tot?' · última':''}</span>`:''};
 const byHora=(a,b)=>a.d-b.d||String(a.h).localeCompare(String(b.h));
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- WhatsApp: pedir confirmação do horário ---------- */
+const TPL_PADRAO='Olá, {nome}! Tudo bem? 😊\nPassando para confirmar seu horário {dia} às {hora} – {procedimento}{sessao}.\n\nEstética e Bem-Estar Andressa Rodrigues 🦊\nPode confirmar? Responda *SIM* para confirmar ou me avise se precisar remarcar.';
+let WA_TPL=STORE.get('dashWaTpl')||TPL_PADRAO;
+let WA_SENT=(()=>{try{return JSON.parse(STORE.get('dashWaSent')||'{}')||{}}catch(e){return{}}})();
+function telNum(t){let d=String(t||'').replace(/\D/g,'');if(d.length>11&&d.startsWith('55'))d=d.slice(2);return d.length>=10&&d.length<=11?d:''}
+function diaTxt(d){const t=today(),am=new Date(t);am.setDate(t.getDate()+1);const dm=d.toLocaleDateString('pt-BR').slice(0,5);
+ if(key(d)===key(t))return 'hoje ('+dm+')';if(key(d)===key(am))return 'amanhã ('+dm+')';
+ return 'na '+d.toLocaleDateString('pt-BR',{weekday:'long'})+', '+dm}
+function waMsg(a){const nome=String(a.cli||'').trim().split(/\s+/)[0]||'';
+ return WA_TPL.replace(/\{nome\}/gi,nome).replace(/\{dia\}/gi,diaTxt(a.d)).replace(/\{hora\}/gi,a.h||'')
+  .replace(/\{procedimento\}/gi,a.proc||'atendimento').replace(/\{sessao\}/gi,a.tot?` (sessão ${a.ses||'?'} de ${a.tot})`:'')}
+const waUrl=(a,n)=>`https://wa.me/55${n}?text=${encodeURIComponent(waMsg(a))}`;
+const podePedir=a=>!FECHADO(a.st)&&!CANC(a.st)&&a.d>=today();
+function waBtn(a){const n=telNum(a.tel),sent=WA_SENT[a.id],lbl=sent?'📲 Reenviar':'📲 Pedir confirmação';
+ return n?`<a class="waB ${sent?'sent':''}" href="${waUrl(a,n)}" target="_blank" rel="noopener" data-wa="${esc(a.id)}" title="${sent?'Enviado em '+new Date(sent).toLocaleString('pt-BR').slice(0,17):'Abrir o WhatsApp com a mensagem pronta'}">${lbl}</a>`
+  :`<button type="button" class="waB" data-a="watel" title="Informar o telefone e abrir o WhatsApp">📲 Pedir confirmação</button>`}
+function waRow(a){if(!podePedir(a))return'';
+ return `<div class="waRow">${waBtn(a)}${CONF(a.st)?'':'<button type="button" class="cfB" data-a="cf" title="A cliente respondeu confirmando">👍 Confirmou</button>'}</div>`}
+const stPill=a=>CONF(a.st)&&!FECHADO(a.st)?' <span class="pill cf">✔ confirmado</span>':'';
+function markSent(id){WA_SENT[id]=Date.now();const lim=Date.now()-90*864e5;Object.keys(WA_SENT).forEach(k=>{if(WA_SENT[k]<lim)delete WA_SENT[k]});
+ STORE.set('dashWaSent',JSON.stringify(WA_SENT));setTimeout(()=>{renderAg();renderPop()},400)}
+document.addEventListener('click',e=>{const l=e.target.closest('a[data-wa]');if(l)markSent(l.dataset.wa)});
 
 function parsePags(a){const s=String(a.pgs||'').trim();
  if(s)return s.split('|').map(x=>{const i=x.lastIndexOf(':');return{f:x.slice(0,i).trim(),v:numBR(x.slice(i+1))}}).filter(p=>p.f);
@@ -599,7 +640,6 @@ $('cxAj').addEventListener('submit',async e=>{e.preventDefault();const novo=numS
 
 let VM=today(),SEL=today(),EDIT=null;VM.setDate(1);
 const liqOf=a=>r2(Math.max(0,numBR(a.v)-numBR(a.de)-numBR(a.pa)-numBR(a.tx)));
-const waLink=a=>{const w=String(a.tel||'').replace(/\D/g,'').replace(/^55/,'');return w?` <a href="https://wa.me/55${w}" target="_blank" title="WhatsApp" aria-label="WhatsApp">💬</a>`:''};
 const pendPill=a=>isPend(a.id)?' <span class="pill pend" title="Guardado no aparelho, aguardando envio">📴 não enviado</span>':'';
 function resumo(ini,fim){let liq=0,aber=0,nF=0,nA=0;
  AGENDA.forEach(a=>{if(a.d<ini||a.d>fim)return;
@@ -618,7 +658,6 @@ function renderSum(){if(!$('sumAg'))return;const t=today();
   card('liq','✅ Liquidado no mês',m.liq,`${mesNome} · ${m.nF} atend.`)+
   card('','📈 Previsto no mês',m.prev,m.nA?`falta receber ${money(m.aber)} (${m.nA})`:'nada pendente')}
 
-/* Linha do dia: o ✏️ fica sempre ativo. Em atendimentos já fechados ele abre a opção de desfazer. */
 function lnHtml(a){const fin=FINAL(a.st),fal=FALTA(a.st),can=CANC(a.st),cl=fin||fal||can,ab=ABERTA(a);
  const sub=[esc(a.proc)||'—',
   fin?`<b style="color:var(--gr)">${brl(liqOf(a))}</b> · ${pagDet(parsePags(a))}`:'',
@@ -628,17 +667,23 @@ function lnHtml(a){const fin=FINAL(a.st),fal=FALTA(a.st),can=CANC(a.st),cl=fin||
    ${fin?`<button type="button" class="sec" data-a="nao2" style="color:var(--rd);border-color:var(--rd)">✗ Mudar para não compareceu</button>`:''}</div>`:'';
  const okLbl=fin?'💾 Salvar valores e pagamento':cl?'✓ Mudar para compareceu e salvar':'💾 Confirmar atendimento';
  return `<div class="ln ${ab?'ab':''}" data-id="${esc(a.id)}"><span class="hr">${esc(a.h)||'--:--'}</span>
-  <div class="who"><b>${esc(a.cli)}</b>${waLink(a)}${ab?' <span class="pill ab">💰 em aberto</span>':''}${sesPill(a)}${pendPill(a)}<br><small>${sub}</small></div>
+  <div class="who"><b>${esc(a.cli)}</b>${ab?' <span class="pill ab">💰 em aberto</span>':''}${stPill(a)}${sesPill(a)}${pendPill(a)}<br><small>${sub}</small>${waRow(a)}</div>
   <button type="button" class="ic ok ${fin?'on':''}" data-a="sim" ${cl?'disabled':''} title="Compareceu" aria-label="Compareceu">✓</button>
   <button type="button" class="ic no ${fal?'on':''}" data-a="nao" ${cl?'disabled':''} title="Não compareceu" aria-label="Não compareceu">✗</button>
   <button type="button" class="ic ed" data-a="ed" title="${cl?'Editar / desfazer':'Editar agendamento'}" aria-label="${cl?'Editar ou desfazer':'Editar agendamento'}">✏️</button></div>
   <div class="lnc">${undo}${payHtml(fin?a:{},priceSum(a.proc,a.d))}<button type="button" class="bOk" data-a="ok" style="width:100%;margin-top:6px">${okLbl}</button></div>`}
 function dayRender(el,list){el.innerHTML=list.length?list.map(lnHtml).join(''):'<p style="color:#999;font-size:13px;text-align:center;padding:14px 0">Nenhum atendimento neste dia.</p>';
  el.querySelectorAll('.lnc').forEach(c=>payBind(c))}
+/* pede o telefone (quando não tem), salva no agendamento e abre o WhatsApp */
+function waComTel(a){const t=prompt('WhatsApp de '+a.cli+' (com DDD):','');if(t===null)return;
+ const n=telNum(t);if(!n){alert('Número inválido. Digite o DDD + número, ex.: 42 99999-0000');return}
+ window.open(waUrl(a,n),'_blank');markSent(a.id);daySave({...a,tel:t.trim()},'Telefone salvo: '+a.cli)}
 function dayClick(e){const b=e.target.closest('button[data-a]');if(!b||b.disabled)return;
  const ln=b.closest('.ln')||b.closest('.lnc').previousElementSibling,box=ln.nextElementSibling;const a=AGENDA.find(x=>x.id===ln.dataset.id);if(!a)return;
  const act=b.dataset.a;
  if(act==='sim'){box.classList.add('on');setTimeout(()=>box.querySelector('.pV').focus(),50)}
+ else if(act==='watel')waComTel(a);
+ else if(act==='cf')daySave({...a,st:'Confirmado'},'Horário confirmado: '+a.cli);
  else if(act==='ed'){if(FECHADO(a.st))box.classList.toggle('on');else{closePop();openAg(a)}}
  else if(act==='nao'||act==='nao2'){if(!confirm(a.cli+' não compareceu?'))return;daySave({...a,st:'Faltou',...blankPay},'Falta registrada: '+a.cli)}
  else if(act==='undo'){if(!confirm('Desfazer e voltar '+a.cli+' para pendente?'+(FINAL(a.st)?'\nO valor sai do Financeiro e do Caixa.':'')))return;
@@ -676,9 +721,12 @@ function renderAg(){const t=today(),by={};AGENDA.forEach(a=>(by[key(a.d)]=by[key
  $('dTit').textContent=SEL.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'});
  dayRender($('dList'),by[key(SEL)]||[]);
  $('nTit').textContent=pd.d?'Próximo dia · '+pd.d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'}):'Próximo dia';
- $('nList').innerHTML=pd.l.length?pd.l.map(a=>`<div class="it" data-k="${iso(a.d)}" role="button" tabindex="0"><div class="hr">${esc(a.h)||'--:--'}</div><div style="flex:1"><b>${esc(a.cli)}</b>${waLink(a)}${sesPill(a)}${pendPill(a)}<br><span style="color:#8a6a50">${esc(a.proc)||'—'}</span></div></div>`).join('')
+ $('nList').innerHTML=pd.l.length?pd.l.map(a=>`<div class="it" data-k="${iso(a.d)}" data-id="${esc(a.id)}" role="button" tabindex="0"><div class="hr">${esc(a.h)||'--:--'}</div><div style="flex:1"><b>${esc(a.cli)}</b>${stPill(a)}${sesPill(a)}${pendPill(a)}<br><span style="color:#8a6a50">${esc(a.proc)||'—'}</span>${waRow(a)}</div></div>`).join('')
   :'<p style="color:#999;font-size:13px">Nenhum atendimento marcado nos próximos dias.</p>'}
-$('nList').addEventListener('click',e=>{if(e.target.closest('a'))return;const i=e.target.closest('.it');if(i)pickDay(i.dataset.k)});
+$('nList').addEventListener('click',e=>{if(e.target.closest('a'))return;const it=e.target.closest('.it');if(!it)return;
+ const b=e.target.closest('button[data-a]');if(b){const a=AGENDA.find(x=>x.id===it.dataset.id);if(!a)return;
+  if(b.dataset.a==='watel')waComTel(a);else if(b.dataset.a==='cf')daySave({...a,st:'Confirmado'},'Horário confirmado: '+a.cli);return}
+ pickDay(it.dataset.k)});
 $('kAge').addEventListener('click',e=>{if(e.target.closest('#kAb')&&$('abCard').style.display!=='none')$('abCard').scrollIntoView({behavior:'smooth',block:'start'})});
 
 function procOpts(sel){const l=procList().map(x=>x.proc);if(sel&&!l.some(p=>norm(p)===norm(sel)))l.push(sel);
@@ -724,6 +772,8 @@ function closeAg(){$('agM').classList.remove('on');resetForm()}
 $('agX').addEventListener('click',closeAg);$('okFim').addEventListener('click',closeAg);
 $('agM').addEventListener('click',e=>{if(e.target===$('agM')&&$('agOk').style.display!=='none')closeAg()});
 $('okOutro').addEventListener('click',()=>{const d=formDate();resetForm(d);agForm(true);setTimeout(()=>$('aH').focus(),80)});
+$('okWa').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=AGENDA.find(x=>x.id===$('okWa').dataset.id);if(!a)return;
+ if(b.dataset.a==='watel')waComTel(a);else if(b.dataset.a==='cf'){daySave({...a,st:'Confirmado'},'Horário confirmado: '+a.cli);$('okWa').innerHTML='<span class="pill cf">✔ confirmado</span>'}});
 function pickDay(k){SEL=toDate(k);VM=new Date(SEL);VM.setDate(1);renderAg();openPop()}
 $('cal').addEventListener('click',e=>{const c=e.target.closest('.c');if(c)pickDay(c.dataset.k)});
 $('cal').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const c=e.target.closest('.c');if(c){e.preventDefault();pickDay(c.dataset.k)}});
@@ -767,6 +817,7 @@ $('fAg').addEventListener('submit',e=>{e.preventDefault();const d=toDate($('aD')
  SEL=new Date(reg.d);VM=new Date(reg.d);VM.setDate(1);refreshFin();renderAg();renderPop();fillCli();
  if(eraEdit){closeAg();status('⏳ Salvando alterações...')}
  else{$('okD').innerHTML=`<b>${esc(reg.cli)}</b><br>${reg.d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'2-digit'})} às <b>${esc(reg.h)}</b><br><span style="color:#8a6a50">${esc(reg.proc)||'—'}${reg.ses?' · '+sesTxt(reg):''}</span>`;
+  $('okWa').dataset.id=reg.id;$('okWa').innerHTML=podePedir(reg)?`<div style="display:flex;justify-content:center">${waRow(reg)}</div>`:'';
   $('okS').textContent='⏳ Salvando na planilha...';agForm(false);EDIT=null}
  p.then(ok=>{renderAg();
   if(eraEdit)status(ok?'✅ Agendamento atualizado':'📴 Alteração guardada no aparelho');
@@ -787,6 +838,13 @@ $('pop').addEventListener('click',e=>{if(e.target===$('pop'))closePop()});
 $('popNovo').addEventListener('click',()=>{closePop();openAg(null,SEL)});
 $('btnNovo').addEventListener('click',()=>openAg(null,SEL));
 $('fab').addEventListener('click',()=>openAg(null,SEL));
+
+/* ---------- Mensagem de confirmação (editável) ---------- */
+function tplPrev(){const am=today();am.setDate(am.getDate()+1);const old=WA_TPL;WA_TPL=$('tplT').value||TPL_PADRAO;
+ $('tplPrev').textContent=waMsg({cli:'Maria Silva',d:am,h:'14:00',proc:'Limpeza de pele',ses:0,tot:0});WA_TPL=old}
+$('tplT').addEventListener('input',tplPrev);
+$('tplS').addEventListener('click',()=>{WA_TPL=$('tplT').value.trim()||TPL_PADRAO;STORE.set('dashWaTpl',WA_TPL);$('tplM').textContent='✅ Mensagem salva neste aparelho';setTimeout(()=>$('tplM').textContent='',3500);renderAg();renderPop()});
+$('tplR').addEventListener('click',()=>{if(!confirm('Voltar para a mensagem padrão?'))return;WA_TPL=TPL_PADRAO;STORE.set('dashWaTpl',WA_TPL);$('tplT').value=WA_TPL;tplPrev();renderAg()});
 
 function renderTx(){$('txList').innerHTML=TAXAS.map((t,i)=>`<div class="txr" data-i="${i}"><input class="tF" value="${esc(t.forma)}" aria-label="Forma de pagamento"><input class="tP" inputmode="decimal" value="${String(t.pct).replace('.',',')}" aria-label="Taxa %"><button type="button" class="sec" data-tdel="${i}" aria-label="Remover" style="padding:4px">✕</button></div>`).join('')}
 function readTx(){return[...$('txList').querySelectorAll('.txr')].map(r=>({forma:r.querySelector('.tF').value.trim().replace(/[|:]/g,' '),pct:Math.min(100,numBR(r.querySelector('.tP').value))})).filter(t=>t.forma)}
@@ -869,7 +927,7 @@ function showTab(t){document.querySelectorAll('.tab').forEach(x=>{const on=x.dat
  $('fab').classList.toggle('vis',t==='age');
  ['filtros','btnFil','btnCsv'].forEach(i=>$(i).style.display=t==='fin'?'':'none');
  $('btnEye').style.display=t==='fin'||t==='cx'?'':'none';
- if(t==='fin')render();if(t==='age')renderAg();if(t==='cx'){renderCx();if(CFG.key)sync()}if(t==='proc'){renderPr();renderTx()}window.scrollTo(0,0)}
+ if(t==='fin')render();if(t==='age')renderAg();if(t==='cx'){renderCx();if(CFG.key)sync()}if(t==='proc'){renderPr();renderTx();$('tplT').value=WA_TPL;tplPrev()}window.scrollTo(0,0)}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{showTab(b.dataset.t);sideClose(false)}));
 $('btnFil').addEventListener('click',()=>$('filtros').classList.toggle('on'));
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sideIsOpen())sideClose(true);else if($('agM').classList.contains('on'))closeAg();else if(POPOPEN)closePop()});
