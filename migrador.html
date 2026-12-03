@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Migração Andressa para GitHub</title>
+<style>
+:root{--or:#F28C28;--bg:#FFF4EA;--tx:#3b2a1e;--gr:#1e8449;--rd:#b42318}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--tx)}
+main{max-width:760px;margin:32px auto;padding:16px}.card{background:white;border-radius:14px;padding:18px;box-shadow:0 2px 10px #0001;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 8px;color:#5a2d0c}h2{font-size:16px}.note{font-size:13px;color:#775b46}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.k{background:#fff7ef;border-radius:9px;padding:10px}.k b{display:block;font-size:20px;color:#5a2d0c}.ok{color:var(--gr)}.warn{color:var(--rd)}
+button{border:0;border-radius:9px;padding:12px 15px;background:var(--or);color:white;font-weight:bold;font-size:15px;cursor:pointer}button.secondary{background:white;color:var(--or);border:1px solid var(--or)}
+pre{white-space:pre-wrap;word-break:break-word;background:#f8f5f2;padding:10px;border-radius:8px;font-size:12px;max-height:190px;overflow:auto}
+</style>
+</head><body><main>
+<div class="card">
+<h1>Exportador da agenda Andressa</h1>
+<p>Esta página lê somente os dados já guardados pelo painel neste aparelho e monta o arquivo <b>andressa-dados.json</b>. Ela não altera nem apaga nada.</p>
+<p class="note">Antes de exportar, abra a agenda normal neste mesmo navegador/aparelho com internet e toque em <b>🔄 Atualizar</b>. Espere a sincronização terminar. Depois abra esta página.</p>
+</div>
+<div class="card"><h2>Dados encontrados neste aparelho</h2><div id="counts" class="grid"></div><p id="status" class="note"></p></div>
+<div class="card">
+<button id="export">⬇ Gerar andressa-dados.json</button>
+<button id="refresh" class="secondary">↻ Ler novamente</button>
+<p class="note">Depois do download, não substitua ainda o JSON privado. Primeiro confira os totais mostrados aqui.</p>
+</div>
+<div class="card"><h2>Prévia</h2><pre id="preview"></pre></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const store=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const arr=k=>{try{const x=JSON.parse(store(k)||'[]');return Array.isArray(x)?x:[]}catch(e){return[]}};
+let DATA=null;
+function build(){
+ const agenda=arr('dashAg'), clientes=arr('dashCli'), caixa=arr('dashMv'), procedimentos=arr('dashPr'), taxas=arr('dashTx');
+ let mensagem=store('dashWaTpl')||'';
+ // Se o cadastro de clientes ainda estiver vazio, cria uma cópia derivada da agenda.
+ let cl=clientes;
+ if(!cl.length && agenda.length){
+  const m={}; agenda.forEach(a=>{const nome=String(a.cli||'').trim(); if(!nome)return; const k=nome.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); if(!m[k])m[k]={id:'migr-'+Object.keys(m).length,nome,tel:'',obs:'',desde:a.d||''}; if(a.tel)m[k].tel=a.tel}); cl=Object.values(m);
+ }
+ DATA={versao:1,agenda,clientes:cl,caixa,procedimentos,taxas,configuracoes:{mensagemWhatsApp:mensagem},atualizadoEm:new Date().toISOString()};
+ const rows=[['Agenda',agenda.length],['Clientes',cl.length],['Caixa',caixa.length],['Procedimentos',procedimentos.length],['Taxas',taxas.length]];
+ $('counts').innerHTML=rows.map(r=>`<div class="k"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('');
+ const pend=arr('dashPend').length; $('status').innerHTML=pend?`<span class="warn">⚠ Há ${pend} alteração(ões) pendente(s) neste aparelho. Volte à agenda, conecte à internet e aguarde o envio antes de exportar.</span>`:`<span class="ok">✓ Nenhuma alteração pendente encontrada neste aparelho.</span>`;
+ $('preview').textContent=JSON.stringify({versao:1,totais:Object.fromEntries(rows),mensagemWhatsApp:!!mensagem,atualizadoEm:DATA.atualizadoEm},null,2);
+}
+$('refresh').onclick=build;
+$('export').onclick=()=>{
+ build(); const pend=arr('dashPend').length; if(pend && !confirm('Ainda existem alterações pendentes. O ideal é sincronizar antes. Deseja exportar mesmo assim?'))return;
+ const blob=new Blob([JSON.stringify(DATA,null,2)],{type:'application/json;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='andressa-dados.json'; document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+build();
+</script></body></html>
