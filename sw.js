@@ -1,6 +1,6 @@
 /* Faz a agenda abrir sem internet. Ao publicar uma versão nova do index.html, aumente o número abaixo. */
-const VERSAO = 'agenda-v23';
-const ARQUIVOS = ['./', 'index.html', 'manifest.json', 'logo.jpg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+const VERSAO = 'agenda-v24';
+const ARQUIVOS = ['./', 'index.html', 'manifest.json', 'logo.jpg', 'icon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => c.addAll(ARQUIVOS)).then(() => self.skipWaiting()));
 });
